@@ -1,65 +1,119 @@
-import Image from "next/image";
+"use client";
+import { useEffect, useRef } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import Lenis from "@studio-freight/lenis";
+
+if (typeof window !== "undefined") {
+  gsap.registerPlugin(ScrollTrigger);
+}
 
 export default function Home() {
+  const containerRef = useRef(null);
+  const carRef = useRef(null);
+  const textRef = useRef(null);
+
+  useEffect(() => {
+    // 1. Premium Smooth Scroll (Lenis)
+    const lenis = new Lenis();
+    function raf(time) {
+      lenis.raf(time);
+      requestAnimationFrame(raf);
+    }
+    requestAnimationFrame(raf);
+
+    const ctx = gsap.context(() => {
+      // 2. Entrance Animation
+      const tl = gsap.timeline({ defaults: { ease: "power4.out" } });
+      
+      tl.fromTo(textRef.current, 
+        { y: 100, opacity: 0, letterSpacing: "2em" }, 
+        { y: 0, opacity: 0.1, letterSpacing: "1.5rem", duration: 2 }
+      )
+      .fromTo(".stat-item", 
+        { y: 40, opacity: 0 }, 
+        { y: 0, opacity: 1, stagger: 0.2, duration: 1 }, 
+        "-=1.5"
+      )
+      .fromTo(carRef.current, 
+        { x: -300, opacity: 0, scale: 0.8 }, 
+        { x: 0, opacity: 1, scale: 1, duration: 1.5 }, 
+        "-=1.8"
+      );
+
+      // 3. Scroll-Driven Hero Animation
+      gsap.to(carRef.current, {
+        x: "60vw",
+        rotate: 3,
+        scale: 1.1,
+        scrollTrigger: {
+          trigger: containerRef.current,
+          start: "top top",
+          end: "bottom top",
+          scrub: 1.5,
+          pin: true,
+        }
+      });
+    });
+
+    return () => {
+      lenis.destroy();
+      ctx.revert();
+    };
+  }, []);
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.js file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <main className="bg-[#050505] min-h-screen">
+      <section ref={containerRef} className="relative h-screen w-full flex flex-col items-center justify-center overflow-hidden">
+        
+        {/* Elite Background Text */}
+        <h1 
+          ref={textRef} 
+          className="absolute inset-0 flex items-center justify-center text-white text-[12vw] font-black text-center z-0 pointer-events-none select-none uppercase leading-[0.8]"
+        >
+          WELCOME <br/> ITZFIZZ
+        </h1>
+
+        {/* The Car (Centered and Fluid) */}
+        <div 
+          ref={carRef}
+          className="relative z-10 w-[90%] max-w-[850px] flex justify-center"
+        >
+          <img 
+            src="/car2.png" 
+            alt="Elite Car" 
+            className="w-full h-auto object-contain drop-shadow-[0_40px_60px_rgba(255,255,255,0.15)]"
+          />
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+
+        {/* Professional Metrics */}
+        <div className="absolute bottom-16 flex gap-16 md:gap-32 z-20">
+          {[
+            { label: "Performance", value: "98%" },
+            { label: "Response", value: "0.1s" },
+            { label: "Reliability", value: "100%" }
+          ].map((item, index) => (
+            <div key={index} className="stat-item flex flex-col items-center">
+              <span className="text-4xl md:text-6xl font-bold text-white tracking-tighter">
+                {item.value}
+              </span>
+              <span className="text-[10px] uppercase tracking-[0.5em] text-zinc-500 font-medium mt-3">
+                {item.label}
+              </span>
+            </div>
+          ))}
         </div>
-      </main>
-    </div>
+
+        <div className="absolute bottom-6 flex flex-col items-center gap-2 opacity-30">
+           <div className="w-[1px] h-10 bg-gradient-to-b from-transparent to-white"></div>
+           <p className="text-[8px] tracking-[0.6em] text-white uppercase font-bold">Scroll Down</p>
+        </div>
+      </section>
+
+      {/* Extra Section for Scroll Depth */}
+      <section className="h-screen bg-black flex items-center justify-center">
+        <h2 className="text-zinc-800 text-4xl font-light tracking-[2em] uppercase">iTZFiZZ for Speed</h2>
+      </section>
+    </main>
   );
 }
